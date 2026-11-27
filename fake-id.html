@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fake ID · Get Past the Bouncer</title>
+<meta name="description" content="Fake ID: a pass-the-phone drinking game. Everyone gets the same word, except the fake. Give one-word clues, then bounce the fake.">
+<meta name="theme-color" content="#0b0a09">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bungee&family=Bungee+Inline&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* A club door at night: velvet rope, a neon OPEN sign, and one phone passed down the queue. */
+:root{
+  --bg:#0b0a09; --panel:#17130f; --line:rgba(255,255,255,.1);
+  --ink:#fbf4e6; --muted:#b9ab94; --gold:#f5c542; --red:#ff3b4e; --lime:#7dff6a; --cyan:#3fe0ff; --velvet:#8c1239;
+  --display:"Bungee","Arial Black",Impact,sans-serif; --inline:"Bungee Inline","Bungee",sans-serif;
+  --body:"Archivo","Segoe UI",system-ui,sans-serif; --type:"Courier Prime","Courier New",monospace;
+  color-scheme:dark;
+}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0%,#3b0d1f 0%,#170b0d 45%,var(--bg) 85%) fixed;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border:0;border-radius:12px;cursor:pointer;background:var(--ink);color:#17130f;font:800 15px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 4px 0 rgba(0,0,0,.5);transition:transform .08s,filter .15s;text-align:center;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.gold{background:var(--gold)}
+.btn.red{background:var(--red);color:#fff}
+.btn.lime{background:var(--lime);color:#0b2605}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.btn.sm{font-size:12px;padding:10px 13px}
+.btn.big{font-size:18px;padding:18px 24px}
+.mini{border:0;cursor:pointer;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.1);display:inline-grid;place-items:center;font:800 16px/1 var(--body)}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mode{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:var(--ink);font:800 12px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+a.mode:hover{background:rgba(255,255,255,.14)}
+.mode.on{background:var(--gold);color:#17130f;box-shadow:none}
+
+/* the door */
+.door{display:grid;justify-items:center;gap:6px;text-align:center;padding:6px 0;user-select:none}
+.open{font:400 16px/1 var(--inline);letter-spacing:.3em;color:#ff4d8d;text-shadow:0 0 8px #ff4d8d,0 0 24px rgba(255,77,141,.6);animation:flick 5s infinite}
+@keyframes flick{0%,90%,100%{opacity:1}91%{opacity:.3}92%{opacity:1}94%{opacity:.45}95%{opacity:1}}
+.logo{font:400 clamp(54px,16vw,96px)/.9 var(--inline);color:var(--gold);text-shadow:0 0 30px rgba(245,197,66,.35),0 6px 0 #5b3f00}
+.logo span{color:var(--red);text-shadow:0 0 30px rgba(255,59,78,.4),0 6px 0 #5b0010}
+.rope{width:min(420px,90%);height:22px;position:relative}
+.rope::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:16px;border-bottom:6px solid var(--velvet);border-radius:0 0 50% 50%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.rope::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 6% 30%,#d9b45a 0 7px,transparent 8px),radial-gradient(circle at 94% 30%,#d9b45a 0 7px,transparent 8px)}
+.tag{margin:0;font:600 15px/1.45 var(--body);color:var(--muted);max-width:36ch;text-wrap:balance}
+
+.panel{display:grid;gap:14px;padding:18px;border-radius:18px;background:linear-gradient(180deg,rgba(32,26,20,.95),rgba(20,16,12,.96));box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 0 0 2px var(--line)}
+.panel h2{margin:0;font:400 19px/1.1 var(--display)}
+.rows{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.3)}
+.prow b{font:400 15px/1 var(--display);color:var(--gold);width:22px;text-align:center}
+.prow input{width:100%;min-width:0;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.18);padding:6px 2px;font:800 17px/1.2 var(--body)}
+.prow input:focus{outline:none;border-color:var(--gold)}
+.prow input::placeholder{color:rgba(251,244,230,.35)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.choice{position:relative;display:grid;gap:4px;padding:12px 14px;border-radius:14px;cursor:pointer;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice b{font:900 15px/1.1 var(--body)}
+.choice span{font:600 13px/1.35 var(--body);color:var(--muted)}
+.choice:has(input:checked){background:rgba(245,197,66,.14);box-shadow:inset 0 0 0 3px var(--gold)}
+.choice:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{position:relative;cursor:pointer}
+.cat input{position:absolute;opacity:0;width:1px;height:1px}
+.cat span{display:block;padding:9px 12px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);font:800 13px/1 var(--body)}
+.cat input:checked+span{background:var(--gold);color:#17130f;box-shadow:none}
+.cat input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.switch{position:relative;display:flex;align-items:center;gap:10px;cursor:pointer;font:600 14px/1.3 var(--body)}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{flex:none;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch input:checked+i{background:var(--gold)}
+.switch input:checked+i::after{transform:translateX(18px)}
+.note{margin:0;font:600 13px/1.4 var(--body);color:var(--muted);text-align:center}
+.warn{margin:0;font:800 13px/1.3 var(--body);color:var(--gold)}
+.warn:empty{display:none}
+.how{margin:0;padding-left:20px;display:grid;gap:6px;font:600 14px/1.4 var(--body);color:var(--ink)}
+.how b{color:var(--gold)}
+
+/* in the queue */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);font:800 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.spacer{flex:1}
+.big-q{display:grid;justify-items:center;gap:10px;text-align:center;padding:12px 0}
+.big-q small{font:800 12px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.big-q h1{margin:0;font:400 clamp(30px,9vw,54px)/1.05 var(--display);overflow-wrap:anywhere}
+.big-q p{margin:0;font:600 15px/1.45 var(--body);color:var(--muted);max-width:34ch;text-wrap:balance}
+.bouncer{font-size:64px;line-height:1}
+
+/* the ID card */
+.idcard{position:relative;width:min(100%,440px);justify-self:center;aspect-ratio:1.586;border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;gap:8px 14px;color:#2a2116;background:linear-gradient(135deg,#f7ecd2 0%,#e9d6a8 55%,#d9be84 100%);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.15);overflow:hidden}
+.idcard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.18) 0 2px,transparent 2px 9px);pointer-events:none}
+.idcard .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font:800 10px/1.1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#7a5a1d}
+.idcard .ph{grid-row:2/4;width:clamp(70px,22vw,110px);aspect-ratio:.8;border-radius:10px;background:linear-gradient(180deg,#bcd3e6,#8fb0cc);display:grid;place-items:center;font-size:clamp(40px,12vw,64px);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.idcard dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-content:start;font:700 13px/1.25 var(--type)}
+.idcard dt{color:#8a6a2d;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.idcard dd{margin:0;overflow-wrap:anywhere}
+.idcard .word{align-self:end;display:grid;gap:2px}
+.idcard .word small{font:800 10px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:#7a5a1d}
+.idcard .word b{font:400 clamp(24px,7.5vw,40px)/1 var(--display);color:#1d150c;overflow-wrap:anywhere}
+.stamp{position:absolute;right:14px;top:42%;transform:rotate(-14deg);padding:4px 12px;border:4px solid var(--red);border-radius:8px;color:var(--red);font:400 clamp(26px,8vw,40px)/1 var(--display);background:rgba(255,255,255,.4)}
+.stamp.ok{border-color:#1f8a3a;color:#1f8a3a}
+.flip{animation:flip .6s cubic-bezier(.2,1.2,.4,1)}
+@keyframes flip{from{transform:rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+.queue{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.queue li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.35);font:800 18px/1.1 var(--body)}
+.queue li b{font:400 18px/1 var(--display);color:var(--gold);width:26px}
+.queue li.out{opacity:.35;text-decoration:line-through}
+.lineup{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.lineup button{display:grid;justify-items:center;gap:6px;padding:16px 10px;border:0;border-radius:16px;cursor:pointer;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:var(--ink);font:900 17px/1.1 var(--body)}
+.lineup button span{font-size:34px}
+.lineup button.sel{background:rgba(255,59,78,.2);box-shadow:inset 0 0 0 3px var(--red)}
+.verdict{display:grid;justify-items:center;gap:8px;text-align:center}
+.verdict h2{margin:0;font:400 clamp(40px,12vw,72px)/1 var(--inline)}
+.verdict h2.bad{color:var(--red);text-shadow:0 0 30px rgba(255,59,78,.5)}
+.verdict h2.good{color:var(--lime);text-shadow:0 0 30px rgba(125,255,106,.45)}
+.verdict p{margin:0;font:700 17px/1.4 var(--body);max-width:34ch;text-wrap:balance}
+.drinks{display:block;padding:14px;border-radius:14px;background:rgba(245,197,66,.1);box-shadow:inset 0 0 0 2px rgba(245,197,66,.4);font:800 16px/1.35 var(--body);text-align:center}
+.drinks b{color:var(--gold)}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.words div{display:grid;gap:4px;padding:12px;border-radius:14px;background:rgba(0,0,0,.35);text-align:center}
+.words small{font:800 10px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.words b{font:400 22px/1.1 var(--display);overflow-wrap:anywhere}
+.words .f b{color:var(--red)}
+.tab{display:grid;gap:6px}
+.tab div{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.3)}
+.tab b{flex:1;font:800 16px/1.1 var(--body)}
+.tab span{font:400 16px/1 var(--display);color:var(--gold)}
+.tab em{font-style:normal;font:800 13px/1 var(--body);color:var(--lime)}
+.rule{display:grid;gap:6px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(140,18,57,.5),rgba(60,10,30,.6));box-shadow:inset 0 0 0 2px #d9b45a;text-align:center}
+.rule small{font:800 11px/1 var(--body);letter-spacing:.25em;text-transform:uppercase;color:#d9b45a}
+.rule p{margin:0;font:800 18px/1.35 var(--body)}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.award{display:grid;gap:4px;padding:14px;border-radius:16px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px var(--line)}
+.award small{font:900 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.award b{font:400 20px/1.1 var(--display);overflow-wrap:anywhere}
+.award span{font:600 13px/1.3 var(--body);color:var(--muted)}
+.sober{text-align:center;font:800 12px/1.3 var(--body);color:var(--lime)}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,4,3,.82);backdrop-filter:blur(6px)}
+.sheet{width:min(480px,100%);display:grid;gap:12px;padding:20px;border-radius:18px;background:linear-gradient(180deg,#241d16,#15110d);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px var(--line)}
+.sheet h3{margin:0;font:400 20px/1.1 var(--display)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;z-index:60;padding:12px 18px;border-radius:12px;background:var(--ink);color:#17130f;font:800 15px/1.3 var(--body);box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center}
+@media (prefers-reduced-motion:reduce){.open,.flip,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="modes" aria-label="Games"><a class="mode" href="./">Confidently Wrong</a><a class="mode" href="./?mode=skill">⚡ SKILL DIFF</a><a class="mode" href="snake.html">🐍 Snakes &amp; Ladders</a><a class="mode" href="truth-or-dare.html">🍻 Truth or Dare</a><span class="mode on" aria-current="page">🪪 Fake ID</span></nav>
+  <main id="main"></main>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const rand = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = [...a]; for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* =========================================================
+   The guest list: pairs of close words. One is the real word, the other goes on the fake ID.
+   ========================================================= */
+const CATS = {
+  anime: { n:'Anime', e:'🍥', w:[['Naruto','Sasuke'],['Goku','Vegeta'],['Luffy','Zoro'],['Gojo','Sukuna'],['Tanjiro','Zenitsu'],['Eren','Levi'],['Light Yagami','L'],['Saitama','Genos'],['Deku','Bakugo'],['Itachi','Kakashi'],['Nezuko','Mikasa'],['Pikachu','Eevee'],['Totoro','Kirby'],['Ichigo','Rukia'],['One Piece','Naruto'],['Attack on Titan','Demon Slayer'],['Spy x Family','Chainsaw Man'],['Ramen','Onigiri']] },
+  games: { n:'Games', e:'🎮', w:[['Minecraft','Terraria'],['Fortnite','Apex Legends'],['Valorant','Counter-Strike'],['Mario','Luigi'],['Sonic','Knuckles'],['Among Us','Fall Guys'],['GTA','Red Dead Redemption'],['Pokémon','Digimon'],['Call of Duty','Battlefield'],['FIFA','Rocket League'],['Overwatch','Valorant'],['Tetris','Candy Crush'],['Roblox','Minecraft'],['PlayStation','Xbox'],['Zelda','Elden Ring'],['Creeper','Zombie'],['Mario Kart','Crash Team Racing'],['Peach','Daisy']] },
+  food: { n:'Food', e:'🍕', w:[['Pizza','Burger'],['Sushi','Ramen'],['Pancakes','Waffles'],['Nando’s','KFC'],['Chips','Crisps'],['Doughnut','Bagel'],['Ice cream','Frozen yoghurt'],['Kebab','Burrito'],['Cheese','Butter'],['Spaghetti','Lasagne'],['Croissant','Pain au chocolat'],['Popcorn','Nachos'],['Toast','Crumpet'],['Curry','Chilli'],['Cookie','Brownie'],['Hot dog','Sausage roll']] },
+  drinks: { n:'Drinks', e:'🍹', w:[['Beer','Cider'],['Vodka','Gin'],['Wine','Champagne'],['Tequila','Rum'],['Red Bull','Monster'],['Coke','Pepsi'],['Tea','Coffee'],['Milkshake','Smoothie'],['Jägerbomb','Vodka Red Bull'],['Mojito','Margarita'],['Lemonade','Sprite'],['Hot chocolate','Latte']] },
+  places: { n:'Places', e:'📍', w:[['Beach','Swimming pool'],['Gym','Spa'],['Airport','Train station'],['Cinema','Theatre'],['Library','Bookshop'],['Nightclub','House party'],['Hospital','Dentist'],['Zoo','Aquarium'],['London','Paris'],['IKEA','Primark'],['School','University'],['Supermarket','Corner shop'],['Festival','Concert'],['Bowling alley','Arcade'],['Theme park','Water park'],['Kebab shop','Chippy']] },
+  famous: { n:'Famous', e:'⭐', w:[['Messi','Ronaldo'],['Taylor Swift','Ariana Grande'],['MrBeast','KSI'],['Drake','Kanye'],['Spider-Man','Batman'],['Harry Potter','Percy Jackson'],['Shrek','Hulk'],['Elon Musk','Mark Zuckerberg'],['Beyoncé','Rihanna'],['Gordon Ramsay','Jamie Oliver'],['IShowSpeed','Kai Cenat'],['Darth Vader','Voldemort'],['SpongeBob','Patrick'],['Barbie','Bratz'],['The Joker','Harley Quinn'],['Iron Man','Captain America']] },
+  random: { n:'Random', e:'🎲', w:[['Cat','Dog'],['Vampire','Zombie'],['Pirate','Ninja'],['Wedding','Birthday party'],['Uber','Taxi'],['TikTok','Instagram'],['Netflix','YouTube'],['Snow','Rain'],['Phone','Laptop'],['Toothbrush','Hairbrush'],['Pillow','Blanket'],['Lion','Tiger'],['Shark','Dolphin'],['Guitar','Piano'],['Hangover','Jet lag'],['Ex','Crush'],['Selfie','Group photo'],['Monday','Sunday']] }
+};
+const FACES = ['😎','🤠','🥸','😏','🤓','😼','🐸','👽','🤖','🦊','🐼','🧛','🧙','🦄','🐵','😈'];
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* Between rounds the bouncer sometimes enforces a dress code. */
+const BOUNCER = [
+  'Dress code: anyone wearing trainers, drink 1.',
+  'Dress code: anyone wearing black, drink 1.',
+  'ID check: the youngest person here drinks 1. Show your birthday if anyone doubts you.',
+  'ID check: the oldest person here hands out 2 sips.',
+  'Last in the queue: whoever arrived last tonight drinks 1.',
+  'VIP: whoever has the most battery left on their phone hands out 2 sips.',
+  'Glow-up: whoever has the oldest phone drinks 1.',
+  'No hats in the club: anyone wearing one drinks 1 or takes it off.',
+  'Plus-one: everyone points at the person they’d bring as a plus-one. Most fingers hands out 3 sips.',
+  'Cloakroom: anyone with a jacket still on drinks 1.',
+  'Smoking area: anyone who stepped outside tonight drinks 1.',
+  'Bouncer’s favourite: the person who’s been caught the least so far hands out 2 sips.',
+  'Hydration check: everyone has some water before the next round.',
+  'Toilet queue: the last person to put their hand on their head drinks 1.'
+];
+
+/* =========================================================
+   State
+   ========================================================= */
+const DEF = { players:['','','',''], mode:'close', fakes:'auto', cats:['anime','games','food','places','famous','random'], laps:1, sober:false };
+let S = Object.assign({}, DEF, store.get('fi_setup', {}) || {});
+if(!Array.isArray(S.players) || S.players.length<3) S.players = DEF.players.slice();
+if(!Array.isArray(S.cats) || !S.cats.length) S.cats = DEF.cats.slice();
+const saveS = () => store.set('fi_setup', S);
+const names = () => S.players.map((n,i) => String(n||'').trim() || 'Player '+(i+1));
+let G = null, sel = -1;
+const save = () => { if(G) store.set('fi_game', G); };
+const unit = n => G && G.sober ? n+' point'+(n===1 ? '' : 's') : n+' sip'+(n===1 ? '' : 's');
+const verb = () => G && G.sober ? 'takes' : 'drinks';
+function toast(msg, ms=2400){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms); }
+const P = i => G.players[i];
+const active = () => G.r.order.filter(i => !G.r.out.includes(i));
+const fakesLeft = () => G.r.fakes.filter(i => !G.r.out.includes(i));
+const legitLeft = () => active().filter(i => !G.r.fakes.includes(i));
+function give(i, n){ P(i).sips += n; G.r.delta[i] = (G.r.delta[i]||0) + n; }
+
+/* =========================================================
+   Screens
+   ========================================================= */
+const main = () => $('#main');
+function render(){
+  if(!G) return renderSetup();
+  const r = G.r;
+  const top = '<div class="bar"><span class="chip">Round '+G.round+'</span><span class="chip">'+CATS[r.cat].e+' '+CATS[r.cat].n+'</span><span class="spacer"></span><button class="btn ghost sm" data-act="menu">Menu</button></div>'
+    + (G.sober ? '<p class="sober">Sober mode: every sip is a penalty point instead.</p>' : '');
+  let h = '';
+  if(r.phase==='rule'){
+    h = '<div class="big-q"><div class="bouncer">🕴️</div><small>Before you go in…</small><h1>The bouncer says</h1></div><div class="rule"><small>House rule</small><p>'+esc(r.rule)+'</p></div><button class="btn gold big" data-act="rule-ok">Fair enough · hand out the IDs</button>';
+  }
+  else if(r.phase==='deal'){
+    const i = r.order[r.deal], p = P(i);
+    if(!r.showing){
+      h = '<div class="big-q"><div class="bouncer">🪪</div><small>ID '+(r.deal+1)+' of '+r.order.length+'</small><h1>Pass the phone to '+esc(p.name)+'</h1><p>Nobody else looks. '+esc(p.name)+', tap when you’re holding it.</p></div><button class="btn gold big" data-act="peek">I’m '+esc(p.name)+' · show my ID</button>';
+    } else {
+      h = '<div class="big-q"><small>Your ID · keep it to yourself</small></div>'+idCard(i, false)
+        + '<p class="note">'+(r.fakes.includes(i) && G.mode==='blank' ? 'You’re the fake. You don’t know the word. Listen, blend in, and don’t get bounced.' : 'Describe it in one word when it’s your go. Never say the word itself. One of you has a fake ID'+(G.mode==='close' ? ', and it might be you.' : '.'))+'</p>'
+        + '<button class="btn big" data-act="hide">Got it · hide it'+(r.deal+1<r.order.length ? ' and pass it on' : '')+'</button>';
+    }
+  }
+  else if(r.phase==='clues'){
+    const q = active();
+    h = '<div class="big-q"><small>Lap '+r.lap+(r.laps>1 ? ' of '+r.laps : '')+' · in the queue</small><h1>One word each</h1><p>Go down the queue. Say one word about your ID. Don’t say the word itself, and don’t be too obvious: the fake is listening.</p></div>'
+      + '<ol class="queue">'+r.order.map((i,k) => '<li class="'+(r.out.includes(i) ? 'out' : '')+'"><b>'+(q.indexOf(i)+1 || '–')+'</b>'+esc(P(i).name)+'</li>').join('')+'</ol>'
+      + (r.lap<r.laps ? '<button class="btn gold big" data-act="lap">Next lap</button><button class="btn ghost" data-act="vote">Skip to the vote</button>' : '<button class="btn gold big" data-act="vote">Everyone’s talked · time to vote</button><button class="btn ghost" data-act="lap">One more lap first</button>');
+  }
+  else if(r.phase==='vote'){
+    h = '<div class="big-q"><div class="bouncer">🕴️</div><small>The bouncer wants a name</small><h1>Who’s getting bounced?</h1><p>Argue it out. On three, everyone points. Tap whoever got the most fingers. Tie? The bouncer picks: you choose.</p></div>'
+      + '<div class="lineup">'+active().map(i => '<button type="button" class="'+(sel===i ? 'sel' : '')+'" data-act="pick" data-i="'+i+'"><span>'+P(i).face+'</span>'+esc(P(i).name)+'</button>').join('')+'</div>'
+      + '<button class="btn red big" data-act="bounce"'+(sel<0 ? ' disabled' : '')+'>'+(sel<0 ? 'Pick someone' : 'Bounce '+esc(P(sel).name))+'</button>';
+  }
+  else if(r.phase==='reveal'){
+    const a = r.accused, fake = r.fakes.includes(a);
+    h = '<div class="big-q"><small>Checking '+esc(P(a).name)+'’s ID…</small></div>'+idCard(a, true, fake ? 'FAKE' : 'LEGIT')
+      + '<div class="verdict">'+(fake ? '<h2 class="bad shake">BUSTED</h2>' : '<h2 class="good">LEGIT</h2>')+'<p>'+r.say+'</p></div>'
+      + (r.drink ? '<div class="drinks">'+r.drink+'</div>' : '')
+      + (r.phase2==='guess' ? '<p class="note">'+esc(P(a).name)+', you get one guess at the real word. Say it out loud.</p><div class="words" style="grid-template-columns:1fr 1fr"><button class="btn lime" data-act="guess-yes">They guessed it</button><button class="btn red" data-act="guess-no">Wrong guess</button></div>'
+        : '<button class="btn gold big" data-act="after">'+(r.over ? 'See the round' : 'Back in the queue · next lap')+'</button>');
+  }
+  else if(r.phase==='over'){
+    const won = r.winner==='legit';
+    h = '<div class="verdict">'+(won ? '<h2 class="good">CLUB SAFE</h2><p>Every fake got bounced.</p>' : '<h2 class="bad">THE FAKE GOT IN</h2><p>'+esc(listJoin(r.fakes.map(i => P(i).name)))+' walked straight past the bouncer.</p>')+'</div>'
+      + '<div class="words"><div><small>Guest list</small><b>'+esc(r.guest)+'</b></div><div class="f"><small>Fake ID'+(G.mode==='blank' ? ' (blank)' : '')+'</small><b>'+(G.mode==='blank' ? '—' : esc(r.fake))+'</b></div></div>'
+      + '<p class="note">Fake'+(r.fakes.length>1 ? 's' : '')+': '+esc(listJoin(r.fakes.map(i => P(i).name)))+'.</p>'
+      + (r.drink ? '<div class="drinks">'+r.drink+'</div>' : '')
+      + '<div class="panel"><h2>The tab</h2><div class="tab">'+G.players.map((p,i) => ({ p, i })).sort((x,y) => y.p.sips-x.p.sips).map(({ p, i }) => '<div><b>'+esc(p.name)+'</b>'+(r.delta[i] ? '<em>+'+r.delta[i]+'</em>' : '')+'<span>'+(G.sober ? '⚑ ' : '🍺 ')+p.sips+'</span></div>').join('')+'</div></div>'
+      + '<button class="btn gold big" data-act="next-round">Next round · new IDs</button><button class="btn ghost" data-act="end">Last orders · end the night</button>';
+  }
+  main().innerHTML = top + h;
+  window.scrollTo(0, 0);
+}
+const listJoin = a => a.length<=1 ? (a[0]||'') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function idCard(i, reveal, stampText){
+  const p = P(i), r = G.r, fake = r.fakes.includes(i), blank = fake && G.mode==='blank';
+  const word = blank ? '???' : (fake ? r.fake : r.guest);
+  return '<div class="idcard flip" aria-label="'+esc(p.name)+'’s ID card"><div class="hd"><span>Republic of Party</span><span>Identity card</span></div><div class="ph" aria-hidden="true">'+p.face+'</div>'
+    + '<dl><dt>Name</dt><dd>'+esc(p.name)+'</dd><dt>Born</dt><dd>'+esc(p.dob)+'</dd><dt>Category</dt><dd>'+CATS[r.cat].e+' '+CATS[r.cat].n+'</dd></dl>'
+    + '<div class="word"><small>'+(blank ? 'No word on this one' : 'Guest list')+'</small><b>'+esc(word)+'</b></div>'
+    + (blank ? '<div class="stamp">FAKE</div>' : '') + (reveal && stampText && !blank ? '<div class="stamp'+(stampText==='LEGIT' ? ' ok' : '')+'">'+stampText+'</div>' : '') + '</div>';
+}
+
+/* =========================================================
+   Lobby
+   ========================================================= */
+function renderSetup(){
+  const saved = store.get('fi_game', null);
+  main().innerHTML = '<div class="door"><div class="open">● OPEN ●</div><div class="logo">FAKE <span>ID</span></div><div class="rope" aria-hidden="true"></div><p class="tag">Everyone’s on the guest list with the same word. Except the fake. Give one-word clues, then bounce whoever doesn’t belong.</p></div>'
+    + (saved && saved.players ? '<div class="panel" style="grid-template-columns:1fr auto auto;align-items:center"><b>A night’s still going: round '+saved.round+'.</b><button class="btn gold sm" data-act="resume">Carry on</button><button class="btn ghost sm" data-act="fresh">Start fresh</button></div>' : '')
+    + '<div class="panel"><h2>Who’s in the queue?</h2><div class="rows">'+S.players.map((n,i) => '<div class="prow"><b>'+(i+1)+'</b><label class="sr" for="pn'+i+'">Player '+(i+1)+'</label><input id="pn'+i+'" data-i="'+i+'" maxlength="16" placeholder="Player '+(i+1)+'" value="'+esc(n)+'" autocomplete="off">'+(S.players.length>3 ? '<button class="mini" data-act="delp" data-i="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>' : '<span></span>')+'</div>').join('')+'</div>'
+    + (S.players.length<12 ? '<div><button class="btn ghost sm" data-act="addp">+ Add a player</button></div>' : '')+'</div>'
+    + '<div class="panel"><h2>What’s on the fake ID?</h2><div class="choices" role="radiogroup" aria-label="Fake ID type">'
+    + '<label class="choice"><input type="radio" name="mode" value="close"'+(S.mode==='close' ? ' checked' : '')+'><b>Close call</b><span>The fake gets a similar word (Pikachu vs Eevee) and doesn’t know they’re the fake.</span></label>'
+    + '<label class="choice"><input type="radio" name="mode" value="blank"'+(S.mode==='blank' ? ' checked' : '')+'><b>Blank</b><span>The fake knows, gets no word, and has to bluff. Caught? One guess at the word to escape.</span></label></div>'
+    + '<div class="choices" role="radiogroup" aria-label="Number of fakes">'+[['auto','Auto','1 fake, 2 with 7+ players'],['1','1 fake',''],['2','2 fakes','Needs 5+ players']].map(([v,b,s]) => '<label class="choice"><input type="radio" name="fakes" value="'+v+'"'+(String(S.fakes)===v ? ' checked' : '')+'><b>'+b+'</b>'+(s ? '<span>'+s+'</span>' : '')+'</label>').join('')+'</div>'
+    + '<div class="choices" role="radiogroup" aria-label="Clue laps">'+[[1,'1 lap of clues','Fast and chaotic'],[2,'2 laps of clues','More to go on']].map(([v,b,s]) => '<label class="choice"><input type="radio" name="laps" value="'+v+'"'+(+S.laps===v ? ' checked' : '')+'><b>'+b+'</b><span>'+s+'</span></label>').join('')+'</div></div>'
+    + '<div class="panel"><h2>Word categories</h2><div class="cats">'+Object.keys(CATS).map(k => '<label class="cat"><input type="checkbox" name="cat" value="'+k+'"'+(S.cats.includes(k) ? ' checked' : '')+'><span>'+CATS[k].e+' '+CATS[k].n+'</span></label>').join('')+'</div>'
+    + '<label class="switch"><input type="checkbox" id="opt-sober"'+(S.sober ? ' checked' : '')+'><i></i>Sober mode: sips become penalty points</label></div>'
+    + '<div class="panel"><h2>Drinks</h2><ol class="how"><li>Fake gets <b>bounced</b>: the fake drinks <b>3</b>.</li><li>Blank fake <b>guesses the word</b> after being caught: everyone else drinks <b>2</b> instead.</li><li>You bounce someone <b>legit</b>: everyone who pointed at them drinks <b>1</b>, and they sit out the rest of the round.</li><li>The fakes <b>get in</b> (as many fakes as legit players left): every legit player drinks <b>2</b>, and each fake hands out <b>3</b>.</li></ol></div>'
+    + '<p class="warn" id="setup-msg" role="status"></p><button class="btn gold big" data-act="start">Open the doors</button>'
+    + '<p class="note">18+ only. Drink responsibly: pace yourself, water counts, and sober mode is always there.</p>';
+}
+
+/* =========================================================
+   Rounds
+   ========================================================= */
+function start(){
+  const ns = names(), msg = $('#setup-msg') || {};
+  const dup = ns.find((n,i) => ns.findIndex(x => x.toLowerCase()===n.toLowerCase())!==i);
+  if(dup){ msg.textContent = 'Two players are called '+dup+'. Give everyone a different name.'; return; }
+  if(!S.cats.length){ msg.textContent = 'Pick at least one word category.'; return; }
+  if(String(S.fakes)==='2' && ns.length<5){ msg.textContent = 'Two fakes need at least 5 players.'; return; }
+  const faces = shuffle(FACES);
+  G = { players:ns.map((name,i) => ({ name, face:faces[i % faces.length], dob:(1+Math.floor(Math.random()*28))+' '+rand(MONTHS)+' '+(1990+Math.floor(Math.random()*16)), sips:0, faked:0, escaped:0, caught:0, wrongly:0 })),
+        mode:S.mode==='blank' ? 'blank' : 'close', fakesN:S.fakes, laps:+S.laps===2 ? 2 : 1, cats:S.cats.slice(), sober:!!S.sober, round:0, used:[], r:null };
+  newRound();
+}
+function newRound(){
+  G.round++;
+  const n = G.players.length, want = G.fakesN==='auto' ? (n>=7 ? 2 : 1) : Math.min(+G.fakesN||1, Math.floor((n-1)/2));
+  let pool = []; G.cats.forEach(c => CATS[c].w.forEach((w,k) => pool.push([c, k])));
+  let fresh = pool.filter(([c,k]) => !G.used.includes(c+':'+k)); if(!fresh.length){ G.used = []; fresh = pool; }
+  const [cat, k] = rand(fresh); G.used.push(cat+':'+k);
+  const pair = shuffle(CATS[cat].w[k]);
+  const seats = G.players.map((_,i) => i), startAt = Math.floor(Math.random()*n);
+  const order = seats.slice(startAt).concat(seats.slice(0, startAt));
+  const fakes = shuffle(seats).slice(0, Math.max(1, want));
+  /* With a blank fake, someone legit always goes first, so the fake hears a clue before bluffing. */
+  if(G.mode==='blank'){ while(fakes.includes(order[0])) order.push(order.shift()); }
+  fakes.forEach(i => G.players[i].faked++);
+  G.r = { cat, guest:pair[0], fake:pair[1], fakes, order, out:[], phase:'deal', deal:0, showing:false, lap:1, laps:G.laps, accused:-1, delta:{}, drink:'', say:'', over:false, winner:'' };
+  if(G.round>1 && Math.random()<.45){ G.r.phase = 'rule'; G.r.rule = rand(BOUNCER); }
+  sel = -1; save(); render();
+}
+/* After a bounce: the round ends when every fake is out, or when the fakes are no longer outnumbered. */
+function checkOver(){
+  const r = G.r;
+  if(!fakesLeft().length){ r.over = true; r.winner = 'legit'; return; }
+  if(fakesLeft().length >= legitLeft().length){
+    r.over = true; r.winner = 'fake';
+    G.players.forEach((_,i) => { if(!r.fakes.includes(i)) give(i, 2); });
+    fakesLeft().forEach(i => G.players[i].escaped++);
+    r.drink = (r.drink ? r.drink+'<br>' : '')+'The fake got in: every legit player '+verb()+' <b>'+unit(2)+'</b>, and '+esc(listJoin(fakesLeft().map(i => P(i).name)))+' hand'+(fakesLeft().length>1 ? '' : 's')+' out <b>'+unit(3)+'</b> each.';
+  }
+}
+function bounce(){
+  const r = G.r, a = sel; if(a<0) return;
+  r.accused = a; r.out.push(a); r.drink = ''; r.phase2 = '';
+  if(r.fakes.includes(a)){
+    P(a).caught++;
+    if(G.mode==='blank'){ r.say = esc(P(a).name)+' had a blank ID. One chance to talk their way in: guess the word.'; r.phase2 = 'guess'; }
+    else { give(a, 3); r.say = esc(P(a).name)+'’s ID said <b>'+esc(r.fake)+'</b>. Everyone else’s said <b>'+esc(r.guest)+'</b>.'; r.drink = esc(P(a).name)+' '+verb()+' <b>'+unit(3)+'</b>.'; checkOver(); }
+  } else {
+    P(a).wrongly++;
+    r.say = esc(P(a).name)+' was on the guest list. They sit out the rest of this round.';
+    r.drink = 'Everyone who pointed at '+esc(P(a).name)+' '+(G.sober ? 'takes' : 'drinks')+' <b>'+unit(1)+'</b>.';
+    checkOver();
+  }
+  r.phase = 'reveal'; sel = -1; save(); render();
+}
+function guess(ok){
+  const r = G.r, a = r.accused;
+  if(ok){ G.players.forEach((_,i) => { if(i!==a) give(i, 2); }); P(a).escaped++; r.drink = 'Smooth talker! The word was <b>'+esc(r.guest)+'</b>. Everyone else '+(G.sober ? 'takes' : 'drinks')+' <b>'+unit(2)+'</b>.'; }
+  else { give(a, 3); r.drink = 'Nope, the word was <b>'+esc(r.guest)+'</b>. '+esc(P(a).name)+' '+verb()+' <b>'+unit(3)+'</b>.'; }
+  r.phase2 = ''; checkOver(); save(); render();
+}
+function end(){
+  const pl = G.players, most = (k, min=1) => { const s = pl.map((p,i) => ({ i, v:p[k] })).sort((a,b) => b.v-a.v)[0]; return s && s.v>=min ? s : null; };
+  const aw = [];
+  const th = most('sips'); if(th) aw.push(['Thirstiest', pl[th.i].name, unit(th.v)+' tonight.']);
+  const fo = most('escaped'); if(fo) aw.push(['Master Forger', pl[fo.i].name, 'Got past the bouncer '+fo.v+' time'+(fo.v>1 ? 's' : '')+'.']);
+  const ca = most('caught'); if(ca) aw.push(['Worst Fake', pl[ca.i].name, 'Bounced '+ca.v+' time'+(ca.v>1 ? 's' : '')+'.']);
+  const wr = most('wrongly'); if(wr) aw.push(['Wrongly Accused', pl[wr.i].name, 'Bounced while legit '+wr.v+' time'+(wr.v>1 ? 's' : '')+'.']);
+  main().innerHTML = '<div class="door"><div class="open">● CLOSED ●</div><div class="logo">LAST <span>ORDERS</span></div><p class="tag">'+G.round+' round'+(G.round>1 ? 's' : '')+' at the door.</p></div>'
+    + (aw.length ? '<div class="awards">'+aw.map(a => '<div class="award"><small>'+esc(a[0])+'</small><b>'+esc(a[1])+'</b><span>'+esc(a[2])+'</span></div>').join('')+'</div>' : '')
+    + '<div class="panel"><h2>The tab</h2><div class="tab">'+pl.slice().sort((a,b) => b.sips-a.sips).map(p => '<div><b>'+esc(p.name)+'</b><span>'+(G.sober ? '⚑ ' : '🍺 ')+p.sips+'</span></div>').join('')+'</div></div>'
+    + '<button class="btn gold big" data-act="again">New night · same queue</button><button class="btn ghost" data-act="lobby">Back to the door</button><p class="note">Get some water in and get home safe.</p>';
+  store.del('fi_game'); G = null;
+}
+
+/* =========================================================
+   Clicks
+   ========================================================= */
+function openMenu(){
+  const m = $('#modal');
+  m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><h3>Menu</h3><label class="switch"><input type="checkbox" id="m-sober"'+(G.sober ? ' checked' : '')+'><i></i>Sober mode</label>'
+    + '<button class="btn gold" data-act="closemenu">Back to the game</button><button class="btn ghost" data-act="skipround">Skip this round · new words</button><button class="btn ghost" data-act="end-menu">Last orders · end the night</button><button class="btn ghost" data-act="lobby-menu">Back to the door (keeps the game)</button></div>';
+  m.hidden = false;
+}
+const closeMenu = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
+const ACT = {
+  addp: () => { if(S.players.length<12){ S.players.push(''); saveS(); renderSetup(); $('#pn'+(S.players.length-1)).focus(); } },
+  delp: el => { if(S.players.length>3){ S.players.splice(+el.dataset.i, 1); saveS(); renderSetup(); } },
+  start,
+  resume: () => { const g = store.get('fi_game', null); if(g){ G = g; sel = -1; render(); } },
+  fresh: () => { store.del('fi_game'); renderSetup(); },
+  'rule-ok': () => { G.r.phase = 'deal'; save(); render(); },
+  peek: () => { G.r.showing = true; render(); },
+  hide: () => { const r = G.r; r.showing = false; r.deal++; if(r.deal>=r.order.length){ r.phase = 'clues'; toast('Phone in the middle. '+P(active()[0]).name+' starts.'); } save(); render(); },
+  lap: () => { G.r.lap++; G.r.laps = Math.max(G.r.laps, G.r.lap); save(); render(); },
+  vote: () => { G.r.phase = 'vote'; sel = -1; save(); render(); },
+  pick: el => { sel = +el.dataset.i; render(); },
+  bounce,
+  'guess-yes': () => guess(true), 'guess-no': () => guess(false),
+  after: () => { const r = G.r; if(r.over){ r.phase = 'over'; } else { r.phase = 'clues'; r.lap = 1; r.laps = G.laps; toast('One down. Back in the queue.'); } save(); render(); },
+  'next-round': newRound,
+  end: () => { end(); },
+  again: () => { start(); },
+  lobby: () => { G = null; renderSetup(); },
+  menu: openMenu, closemenu: closeMenu,
+  skipround: () => { closeMenu(); toast('New words, new IDs.'); newRound(); },
+  'end-menu': () => { closeMenu(); end(); },
+  'lobby-menu': () => { closeMenu(); save(); G = null; renderSetup(); }
+};
+document.addEventListener('click', e => {
+  if(e.target.id==='modal'){ closeMenu(); return; }
+  const b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if(f) f(b);
+});
+document.addEventListener('input', e => { const t = e.target; if(t.matches('.prow input')){ S.players[+t.dataset.i] = t.value; saveS(); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.name==='mode'){ S.mode = t.value; saveS(); }
+  if(t.name==='fakes'){ S.fakes = t.value; saveS(); }
+  if(t.name==='laps'){ S.laps = +t.value; saveS(); }
+  if(t.name==='cat'){ S.cats = $$('input[name="cat"]:checked').map(x => x.value); saveS(); }
+  if(t.id==='opt-sober'){ S.sober = t.checked; saveS(); }
+  if(t.id==='m-sober' && G){ G.sober = t.checked; save(); render(); openMenu(); }
+});
+document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(!$('#modal').hidden) closeMenu(); else if(G) openMenu(); } });
+renderSetup();
+})();
+</script>
+</body>
+</html>

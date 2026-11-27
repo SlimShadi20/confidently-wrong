@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Truth or Dare · Bottoms Up</title>
+<meta name="description" content="Truth or dare, the drinking edition. Three heat levels, four game modes, one phone passed round.">
+<meta name="theme-color" content="#120819">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Monoton&family=Bungee&display=swap">
+<style>
+/* One phone (or the TV) passed round the room: a neon bar sign on top, the card in the middle, the sip tally at the bottom. */
+:root{
+  --bg:#120819; --bg2:#1d0d2b; --panel:#221033; --line:rgba(255,255,255,.1);
+  --ink:#fff3fb; --muted:#c3a9cf; --pink:#ff3fa4; --cyan:#35e8ff; --gold:#ffd23f; --lime:#9bff57; --red:#ff4d5e;
+  --truth:#35e8ff; --dare:#ff3fa4; --wild:#ffd23f;
+  --h1:#5fe3ff; --h2:#ff8a3d; --h3:#ff2e63;
+  --neon:"Monoton","Bungee",Impact,sans-serif; --display:"Bungee","Arial Black",Impact,sans-serif;
+  --body:"Archivo","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(110% 70% at 50% 0%,#3a1250 0%,#1d0d2b 45%,var(--bg) 80%) fixed;color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+*,*::before,*::after{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:16px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;border:0;border-radius:14px;cursor:pointer;background:var(--ink);color:#1d0d2b;font:800 15px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .08s,filter .15s;text-align:center;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.btn.gold{background:var(--gold)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--ink);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.btn.sm{font-size:12px;padding:10px 13px}
+.btn.big{font-size:18px;padding:18px 24px;border-radius:16px}
+.mini{border:0;cursor:pointer;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.1);display:inline-grid;place-items:center;font:800 16px/1 var(--body)}
+
+/* game switcher */
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mode{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);color:var(--ink);font:800 12px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+a.mode:hover{background:rgba(255,255,255,.14)}
+.mode.on{background:var(--pink);color:#fff;box-shadow:none}
+
+/* the sign */
+.sign{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 0 4px;user-select:none}
+.sign .t1{font:400 clamp(34px,10vw,64px)/1 var(--neon);color:var(--cyan);text-shadow:0 0 6px var(--cyan),0 0 22px rgba(53,232,255,.7),0 0 46px rgba(53,232,255,.4)}
+.sign .t2{font:400 clamp(22px,6vw,34px)/1 var(--display);color:#fff;letter-spacing:.06em}
+.sign .t3{font:400 clamp(34px,10vw,64px)/1 var(--neon);color:var(--pink);text-shadow:0 0 6px var(--pink),0 0 22px rgba(255,63,164,.7),0 0 46px rgba(255,63,164,.4);animation:buzz 6s infinite}
+.sign .t4{margin-top:8px;font:800 12px/1 var(--body);letter-spacing:.4em;text-transform:uppercase;color:var(--gold)}
+@keyframes buzz{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+
+.panel{display:grid;gap:14px;padding:18px;border-radius:20px;background:linear-gradient(180deg,rgba(43,18,64,.92),rgba(26,11,38,.95));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px var(--line)}
+.panel h2{margin:0;font:400 20px/1.1 var(--display)}
+.label{font:800 11px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rows{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.prow b{font:400 15px/1 var(--display);color:var(--pink);width:22px;text-align:center}
+.prow input{width:100%;min-width:0;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.18);padding:6px 2px;font:800 17px/1.2 var(--body)}
+.prow input:focus{outline:none;border-color:var(--pink)}
+.prow input::placeholder{color:rgba(255,243,251,.35)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.choice{position:relative;display:grid;gap:4px;padding:12px 14px;border-radius:14px;cursor:pointer;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice b{font:900 15px/1.1 var(--body)}
+.choice span{font:600 13px/1.35 var(--body);color:var(--muted)}
+.choice:has(input:checked){background:color-mix(in srgb,var(--cc,var(--pink)) 22%,rgba(0,0,0,.25));box-shadow:inset 0 0 0 3px var(--cc,var(--pink))}
+.choice:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.switch{position:relative;display:flex;align-items:center;gap:10px;cursor:pointer;font:600 14px/1.3 var(--body)}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{flex:none;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.switch input:checked+i{background:var(--pink)}
+.switch input:checked+i::after{transform:translateX(18px)}
+.switch input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+.note{margin:0;font:600 13px/1.4 var(--body);color:var(--muted);text-align:center}
+.warn{margin:0;font:800 13px/1.3 var(--body);color:var(--gold)}
+.warn:empty{display:none}
+.resume{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,210,63,.1);box-shadow:inset 0 0 0 2px rgba(255,210,63,.35)}
+.resume p{margin:0;flex:1;min-width:160px;font-weight:700}
+
+/* play */
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px var(--cc,rgba(255,255,255,.2));font:800 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--cc,var(--ink))}
+.spacer{flex:1}
+.who{text-align:center;display:grid;gap:6px}
+.who small{font:800 12px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.who b{font:400 clamp(34px,10vw,60px)/1 var(--display);overflow-wrap:anywhere;color:#fff;text-shadow:0 0 30px rgba(255,63,164,.5)}
+.td{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.td button{border:0;cursor:pointer;display:grid;place-items:center;gap:6px;min-height:150px;border-radius:22px;color:#fff;font:400 clamp(28px,8vw,44px)/1 var(--display);box-shadow:0 6px 0 rgba(0,0,0,.45);transition:transform .1s,filter .15s}
+.td button small{font:800 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.td button:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.td .t{background:linear-gradient(160deg,#18b8d6,#0c5f8a);box-shadow:0 6px 0 #06364f,0 0 40px rgba(53,232,255,.35)}
+.td .d{background:linear-gradient(160deg,#ff3fa4,#9a0f5c);box-shadow:0 6px 0 #57063a,0 0 40px rgba(255,63,164,.35)}
+.spin{display:grid;justify-items:center;gap:12px}
+.spin button{width:min(260px,70vw);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:conic-gradient(var(--truth) 0 25%,var(--dare) 0 50%,var(--truth) 0 75%,var(--dare) 0);box-shadow:0 0 0 8px #1d0d2b,0 0 0 11px var(--gold),0 0 60px rgba(255,210,63,.35);font:400 30px/1 var(--display);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.spin button.go{animation:spin .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes spin{to{transform:rotate(720deg)}}
+.card{position:relative;display:grid;gap:14px;padding:clamp(20px,5vw,32px);border-radius:24px;min-height:260px;align-content:center;text-align:center;background:radial-gradient(130% 100% at 50% 0%,color-mix(in srgb,var(--kc) 30%,#2b1240),#1a0b26 70%);box-shadow:inset 0 0 0 3px var(--kc),0 0 50px color-mix(in srgb,var(--kc) 35%,transparent),0 18px 50px rgba(0,0,0,.5)}
+.card .kind{justify-self:center;font:400 clamp(22px,6vw,32px)/1 var(--display);color:var(--kc);text-shadow:0 0 20px var(--kc)}
+.card p{margin:0;font:800 clamp(21px,5.6vw,32px)/1.3 var(--body);text-wrap:balance;overflow-wrap:anywhere}
+.card small{font:700 13px/1.35 var(--body);color:var(--muted)}
+.card .hs{position:absolute;top:14px;right:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .btn{min-height:62px;font-size:15px}
+.acts .done{background:var(--lime);color:#0d2604}
+.acts .skip{background:var(--red);color:#fff}
+.acts.one{grid-template-columns:1fr}
+.rule{padding:10px 14px;border-radius:14px;background:rgba(255,210,63,.1);box-shadow:inset 0 0 0 2px rgba(255,210,63,.4);font:700 14px/1.35 var(--body)}
+.rule b{color:var(--gold)}
+.tally{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tally span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:rgba(0,0,0,.3);font:800 13px/1 var(--body)}
+.tally span.cur{box-shadow:inset 0 0 0 2px var(--pink)}
+.tally i{font-style:normal;color:var(--gold)}
+.sober{text-align:center;font:800 12px/1.3 var(--body);color:var(--lime)}
+/* end */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.award{display:grid;gap:4px;padding:14px;border-radius:16px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px var(--line)}
+.award small{font:900 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.award b{font:400 20px/1.1 var(--display);overflow-wrap:anywhere}
+.award span{font:600 13px/1.3 var(--body);color:var(--muted)}
+.board{display:grid;gap:6px}
+.board div{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.28)}
+.board b{flex:1;font:800 16px/1.1 var(--body)}
+.board span{font:400 16px/1 var(--display);color:var(--gold)}
+/* menu */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,3,12,.8);backdrop-filter:blur(6px)}
+.sheet{width:min(520px,100%);max-height:100%;overflow:auto;display:grid;gap:14px;padding:20px;border-radius:20px;background:linear-gradient(180deg,#2b1240,#1a0b26);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px var(--line)}
+.sheet h3{margin:0;font:400 20px/1.1 var(--display)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;z-index:60;padding:12px 18px;border-radius:12px;background:var(--ink);color:#1d0d2b;font:800 15px/1.3 var(--body);box-shadow:0 12px 40px rgba(0,0,0,.5);max-width:calc(100% - 32px);text-align:center}
+.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sign .t3,.spin button.go,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="modes" aria-label="Games"><a class="mode" href="./">Confidently Wrong</a><a class="mode" href="./?mode=skill">⚡ SKILL DIFF</a><a class="mode" href="snake.html">🐍 Snakes &amp; Ladders</a><span class="mode on" aria-current="page">🍻 Truth or Dare</span><a class="mode" href="fake-id.html">🪪 Fake ID</a></nav>
+
+  <!-- lobby -->
+  <section id="s-setup" class="wrap" style="padding:0">
+    <div class="sign" aria-label="Truth or Dare, Bottoms Up edition"><div class="t1">TRUTH</div><div class="t2">OR</div><div class="t3">DARE</div><div class="t4">Bottoms Up Edition</div></div>
+    <div class="resume" id="resume" hidden><p id="resume-text">A game is still going.</p><button class="btn gold sm" data-act="resume">Carry on</button><button class="btn ghost sm" data-act="fresh">Start fresh</button></div>
+    <div class="panel">
+      <h2>Who’s playing?</h2>
+      <div class="rows" id="rows"></div>
+      <div><button class="btn ghost sm" id="addp" data-act="addp">+ Add a player</button></div>
+    </div>
+    <div class="panel">
+      <h2>How hot?</h2>
+      <div class="choices" role="radiogroup" aria-label="Heat level">
+        <label class="choice" style="--cc:var(--h1)"><input type="radio" name="heat" value="1"><b>🧊 Chill</b><span>Embarrassing, not dangerous. Skip = 1 sip.</span></label>
+        <label class="choice" style="--cc:var(--h2)"><input type="radio" name="heat" value="2"><b>🌶 Spicy</b><span>Flirty, nosy, a bit brutal. Skip = 2 sips.</span></label>
+        <label class="choice" style="--cc:var(--h3)"><input type="radio" name="heat" value="3"><b>🔥 Unhinged</b><span>No secrets left. Skip = 3 sips.</span></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Game mode</h2>
+      <div class="choices" role="radiogroup" aria-label="Game mode">
+        <label class="choice"><input type="radio" name="gm" value="classic"><b>Classic</b><span>You pick truth or dare every turn.</span></label>
+        <label class="choice"><input type="radio" name="gm" value="roulette"><b>Roulette</b><span>The wheel picks for you. Skipping costs double.</span></label>
+        <label class="choice"><input type="radio" name="gm" value="escalate"><b>Escalation</b><span>Starts Chill, heats up every two rounds. Ends Unhinged.</span></label>
+        <label class="choice"><input type="radio" name="gm" value="hotseat"><b>Hot Seat</b><span>Three cards in a row each. The group picks truth or dare.</span></label>
+      </div>
+      <label class="switch"><input type="checkbox" id="opt-wild"><i></i>Wild cards (group drinks, mini-games and rules every few turns)</label>
+      <label class="switch"><input type="checkbox" id="opt-sober"><i></i>Sober mode: sips become penalty points</label>
+    </div>
+    <p class="warn" id="setup-msg" role="status"></p>
+    <button class="btn gold big" data-act="start">Pour it out · Start</button>
+    <p class="note">18+ only. Drink responsibly: pace yourself, water counts, and nobody has to do anything they’re not comfortable with. Skipping is always allowed.</p>
+  </section>
+
+  <!-- game -->
+  <section id="s-play" class="wrap" style="padding:0" hidden>
+    <div class="bar"><span class="chip" id="c-round">Round 1</span><span class="chip" id="c-heat"></span><span class="chip" id="c-mode"></span><span class="spacer"></span><button class="btn ghost sm" data-act="menu">Menu</button></div>
+    <p class="sober" id="sober-note" hidden>Sober mode: every sip is a penalty point instead.</p>
+    <div class="rule" id="rule" hidden></div>
+    <div class="who" id="who"></div>
+    <div id="stage"></div>
+    <div class="tally" id="tally" aria-label="Sip tally"></div>
+  </section>
+
+  <!-- end -->
+  <section id="s-end" class="wrap" style="padding:0" hidden></section>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const rand = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* =========================================================
+   The cards. {p} is a random other player.
+   ========================================================= */
+const TRUTH = {
+1: [
+  'What’s the most embarrassing thing in your search history this week?',
+  'What’s the cringiest username or gamer tag you’ve ever had?',
+  'What’s a game you rage-quit and never went back to?',
+  'Which anime or game character was your first crush?',
+  'What’s the last lie you told?',
+  'What’s the weirdest thing you’ve ever eaten?',
+  'What’s your most irrational fear?',
+  'What’s the worst gift you’ve ever been given, and who gave it?',
+  'Who here would survive longest in a zombie apocalypse? Who goes first?',
+  'What’s a song you secretly love but would never play in front of people?',
+  'What’s the longest you’ve gone without a shower?',
+  'What’s the most money you’ve wasted on something pointless?',
+  'What’s the most childish thing you still do?',
+  'Have you ever faked being ill to get out of plans? What were they?',
+  'What’s your worst habit?',
+  'Who here is the worst at replying to texts?',
+  'What’s a show everyone loves that you secretly can’t stand?',
+  'What’s the most embarrassing thing that happened to you at school?',
+  'What’s the pettiest thing you’ve ever done?',
+  'What’s your most useless hidden talent?',
+  'What’s the worst haircut you’ve ever had?',
+  'Who’s the last person you looked up on social media?',
+  'What’s the dumbest way you’ve ever hurt yourself?',
+  'If you could swap lives with someone here for a day, who and why?',
+  'What’s the last thing that made you cry?',
+  'What’s the worst thing you’ve ever cooked?',
+  'Have you ever blamed a fart on someone else?',
+  'What’s your longest ever gaming session?',
+  'What’s your go-to excuse for being late?',
+  'What’s the most embarrassing nickname you’ve ever had?',
+  'What’s the most embarrassing thing you’ve said to a teacher?',
+  'What’s something you pretend to understand but really don’t?'
+],
+2: [
+  'Who here would you swipe right on?',
+  'What’s your worst date story?',
+  'Who was your last crush? First name, please.',
+  'Rate everyone’s outfit tonight out of 10.',
+  'What’s the most embarrassing thing you’ve done to impress someone?',
+  'Have you looked at an ex’s profile in the last month?',
+  'What’s a secret you’ve kept from someone in this room?',
+  'What’s the pettiest reason you’ve stopped talking to someone?',
+  'What’s the worst thing you’ve said about someone here behind their back?',
+  'Who in this room is the biggest flirt?',
+  'What’s the most awkward thing that’s happened to you on a night out?',
+  'What’s the cheesiest chat-up line you’ve actually used?',
+  'Have you ever ghosted someone? Why?',
+  'What’s the most jealous you’ve ever been?',
+  'Which friend’s partner have you secretly not liked?',
+  'What’s your biggest turn-off?',
+  'Who here would you call if you needed an alibi?',
+  'What’s the most trouble you’ve ever been in?',
+  'Be honest: what do you really think of {p}’s music taste?',
+  'Who here do you think has a secret crush on someone in this room?',
+  'What’s the worst message you’ve sent to the wrong person?',
+  'What have you lied about on a dating app or your socials?',
+  'What’s the most embarrassing thing your parents have walked in on?',
+  'Which celebrity would you leave everyone here for?',
+  'What’s the worst thing you’ve done while drunk?',
+  'Have you ever had a crush on a friend’s sibling?',
+  'What’s the longest you’ve left someone on read on purpose?',
+  'If you had to kiss someone here on the cheek, who?',
+  'What’s your most toxic trait?',
+  'What’s a rumour about you that’s actually true?'
+],
+3: [
+  'What’s the most illegal thing you’ve done that you’ll admit tonight?',
+  'Who in this room would you least want to be stranded with?',
+  'What’s the biggest lie you’ve told someone in this room?',
+  'Which friendship here would you end for £10,000?',
+  'Rank everyone here from best to worst at keeping secrets.',
+  'What’s something you’ve done that you hope nobody here finds out? Give us a hint.',
+  'Read out the last five things you searched for.',
+  'Who here do you think talks about you the most behind your back?',
+  'What’s the worst thing you’ve ever done to a friend?',
+  'If you had to delete one person’s number in this room, whose?',
+  'What’s the most embarrassing thing in your notes app or drafts?',
+  'Who here would you trust least with your phone unlocked?',
+  'Who’s the worst kisser you’ve ever kissed? Don’t name them if they’re here.',
+  'What’s the most out-of-pocket thing you’ve said to a teacher or a boss?',
+  'What’s your most unpopular opinion about someone in this room?',
+  'Who here would you take as your fake partner to a family wedding?',
+  'What’s the closest you’ve come to getting arrested?',
+  'Which of your exes would you get back with tonight if they texted?',
+  'What’s the worst thing you’ve ever done for money?',
+  'Whose phone in this room would you least want to swap with for a whole day?',
+  'What’s the most dramatic you’ve ever been on social media?',
+  'Who in this room has the worst taste in partners?',
+  'What’s the one thing you’d never forgive someone here for?',
+  'What’s a crush you’ve never told anyone about?'
+]};
+const DARE = {
+1: [
+  'Do an impression of someone here. Keep going until somebody guesses who.',
+  'Talk in an accent the group picks until your next turn.',
+  'Do 10 push-ups while everyone counts out loud.',
+  'Sing the chorus of the last song you listened to.',
+  'Do your best anime power-up scream. Ten full seconds.',
+  'Let {p} draw a tiny tattoo on your hand with a pen.',
+  'Only speak in questions until your next turn.',
+  'Do a runway walk across the room. Turn at the end.',
+  'Balance something on your head for 30 seconds.',
+  'Do the worst dance you can for 15 seconds.',
+  'Let {p} pick an emoji. Send only that emoji to the last person you texted.',
+  'Narrate the next minute of the game like a nature documentary.',
+  'Do a dramatic reading of the last text you got (hide the names).',
+  'Try to lick your elbow. Commit to it.',
+  'Give us your best villain laugh.',
+  'Hold a plank for 30 seconds.',
+  'Let {p} give you a nickname. Everyone uses it until the game ends.',
+  'Report the most dramatic thing that’s happened tonight like a news reader.',
+  'Naruto run around the room.',
+  'Say the alphabet backwards from Z to M without stopping.',
+  'Act out a famous film scene with no words. Everyone guesses the film.',
+  'Swap seats with {p} and copy their posture until your next turn.',
+  'Do your best video-game death sound.',
+  'Talk for 30 seconds without closing your lips.',
+  'Do a 20-second stand-up routine about {p}.',
+  'Beatbox for 15 seconds.',
+  'Freeze like a statue. {p} gets 30 seconds to make you laugh.',
+  'Give everyone here a superhero name.',
+  'Show everyone your most-used emoji and explain yourself.',
+  'Serenade {p} with a made-up song about their shoes.',
+  'Do your best impression of a game character until someone guesses who.',
+  'Speak like a pirate until your next turn.'
+],
+2: [
+  'Give {p} a 30-second compliment that’s way too intense.',
+  'Let the group read your last five searches.',
+  'Do your most seductive walk across the room. Straight face.',
+  'Swap one item of clothing with {p}: a jacket, a hat, socks, whatever’s easy.',
+  'Read your last sent message out loud.',
+  'Serenade {p}. Eye contact the whole time.',
+  'Hold eye contact with {p} for 30 seconds without laughing.',
+  'Let {p} scroll your camera roll for 10 seconds. Look only, no albums.',
+  'Voice-note someone and tell them they’re your favourite person. No explanation.',
+  'Let the group pick your profile picture for the next 24 hours.',
+  'Show us how you flirt. Use {p} as the target.',
+  'Let {p} write a word on your hand or arm in pen.',
+  'Show the group your screen time.',
+  'Do a slow-motion dramatic entrance into the room.',
+  'Give a speech about why {p} is single, or why they’re lucky to be taken.',
+  'Let {p} style your hair however they want.',
+  'Post “I’m so proud of myself today” on your story with no context. You can delete it after the game.',
+  'Lip-sync a song the group picks like it’s a music video.',
+  'Send a voice note to a group chat singing happy birthday to nobody.',
+  'Let {p} send one emoji to anyone in your contacts.',
+  'Do an impression of {p} flirting.',
+  'Describe your ideal date using only gaming words.',
+  'Everyone asks you one yes-or-no question. Answer every one honestly.',
+  'Act out your last break-up or rejection in 20 seconds.',
+  'Give a 15-second TED talk on your biggest red flag.',
+  'Do a TikTok dance. No music allowed.',
+  'Whisper something weird into {p}’s ear.',
+  'Show the group the last photo you took. No deleting first.',
+  'Talk to {p} like they’re a celebrity you’re starstruck by until your next turn.',
+  'Let {p} do your eyebrows or eyeliner with whatever’s around (washable only).'
+],
+3: [
+  'Let the group write a message and send it to your last chat. Nothing that could get you in real trouble.',
+  'Call a random contact and sing happy birthday. Hang up the moment they answer back.',
+  'Let {p} post a story from your phone. It comes down after the game.',
+  'Read your oldest social media post out loud, dramatically.',
+  'Swap phones with {p} for one minute. No messages, no photos: just judge their home screen.',
+  'Do an impression of every player here, one line each.',
+  'Everyone suggests a dare for you. Majority vote picks one.',
+  'Speak about yourself in the third person until your next-but-one turn.',
+  'Let {p} roast your most-played songs for 30 seconds.',
+  'Do a 30-second audition for a reality TV show.',
+  'The group picks a contact. Send them “I’ve been thinking about what you said.” Explain tomorrow.',
+  'Put an ice cube down your back and leave it there.',
+  'Eat a spoonful of a condiment the group picks (nothing you’re allergic to).',
+  'Let {p} change your phone’s language for 10 minutes.',
+  'Do 20 squats while singing a song of the group’s choice.',
+  'Show your most recent screenshot. No deleting.',
+  'Let {p} rename themselves in your contacts. It stays until tomorrow.',
+  'Recreate your most cringe photo, pose and all, right now.',
+  'Wear your top inside out until your next turn.',
+  'Let {p} choose a forfeit for you. Legal, kind and safe.',
+  'Leave a 20-second voice note in your family chat about your favourite anime.',
+  'Confess something to {p}. If they don’t think it’s juicy, drink 2.',
+  'Let the group read your notes app for 20 seconds.',
+  'Do a dramatic slow-motion fall, then accept your Oscar.'
+]};
+/* Wild cards: for the whole room. */
+const WILD = [
+  'Social! Everyone takes a sip.',
+  'Hydration break: everyone drinks some water. Yes, really.',
+  'Never have I ever rage-quit a game. If you have, drink.',
+  'Never have I ever fallen asleep on a night out. If you have, drink.',
+  'Never have I ever sent a message to the wrong person. Guilty? Drink.',
+  'Never have I ever stayed up all night gaming. If you have, drink.',
+  'Never have I ever lied during this game. Liars, drink.',
+  'Most likely to become famous: on three, everyone points. Most fingers drinks 2.',
+  'Most likely to fall asleep first tonight: on three, point. Most fingers drinks 2.',
+  'Most likely to survive a horror film: on three, point. The winner hands out 3 sips.',
+  'Categories: anime characters. Go round the room. First to repeat or freeze drinks 2.',
+  'Categories: Pokémon. Go round. First to repeat or freeze drinks 2.',
+  'Categories: things in a kitchen. Go round. First to freeze drinks 2.',
+  'Thumb Master: {p} is it until the next wild card. When they put a thumb on the table, the last to copy drinks.',
+  'Question Master: until the next wild card, anyone who answers a question from {p} drinks.',
+  'Rule card: {p} makes a rule (like “no saying names”). Break it, drink 1. It lasts until the next rule card.',
+  'Drinking buddy: {p} picks a buddy. When one drinks, both drink, until the next wild card.',
+  'Gamer check: anyone who played a game today, drink.',
+  'Nose goes: the last person to touch their nose drinks.',
+  'Floor is lava: last person to lift their feet off the floor drinks.',
+  'Rhyme time: {p} says a word. Go round rhyming it. First to fail drinks 2.',
+  'Two truths and a lie: {p} says three things. Everyone guesses the lie. Wrong guesses drink.',
+  'Compliment chain: go round complimenting the person on your left. Anyone who laughs drinks.',
+  'Scores on the doors: everyone rates tonight out of 10. Lowest score drinks 1.'
+];
+const HEAT = [null, { n:'Chill', e:'🧊', c:'var(--h1)' }, { n:'Spicy', e:'🌶', c:'var(--h2)' }, { n:'Unhinged', e:'🔥', c:'var(--h3)' }];
+const MODES = { classic:'Classic', roulette:'Roulette', escalate:'Escalation', hotseat:'Hot Seat' };
+
+/* =========================================================
+   State
+   ========================================================= */
+let SETUP = Object.assign({ players:['','',''], heat:1, gm:'classic', wild:true, sober:false }, store.get('td_setup', {}) || {});
+if(!Array.isArray(SETUP.players) || SETUP.players.length<2) SETUP.players = ['','',''];
+const saveSetup = () => store.set('td_setup', SETUP);
+const names = () => SETUP.players.map((n,i) => String(n||'').trim() || 'Player '+(i+1));
+let G = null;
+const save = () => { if(G) store.set('td_game', G); };
+
+function toast(msg, ms=2400){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms); }
+const unit = n => G && G.sober ? n+' point'+(n===1 ? '' : 's') : n+' sip'+(n===1 ? '' : 's');
+const other = p => { const o = G.players.map((_,i) => i).filter(i => i!==p); return o.length ? G.players[rand(o)].name : 'someone'; };
+const fill = (t, p) => String(t).replace(/\{p\}/g, () => other(p));
+
+/* Draw without repeats until a pile runs out. */
+function draw(kind, heat){
+  const pile = kind==='wild' ? WILD : (kind==='truth' ? TRUTH : DARE)[heat];
+  const key = kind+heat;
+  G.used[key] = G.used[key] || [];
+  let left = pile.map((_,i) => i).filter(i => !G.used[key].includes(i));
+  if(!left.length){ G.used[key] = []; left = pile.map((_,i) => i); }
+  const i = rand(left); G.used[key].push(i);
+  return pile[i];
+}
+const curHeat = () => G.gm==='escalate' ? Math.min(3, 1 + Math.floor((G.round-1)/2)) : G.heat;
+const cost = () => curHeat() * (G.gm==='roulette' ? 2 : 1);
+
+/* =========================================================
+   Lobby
+   ========================================================= */
+function renderSetup(){
+  $('#rows').innerHTML = SETUP.players.map((n,i) => '<div class="prow"><b>'+(i+1)+'</b><label class="sr" for="pn'+i+'">Player '+(i+1)+'</label><input id="pn'+i+'" data-i="'+i+'" maxlength="16" placeholder="Player '+(i+1)+'" value="'+esc(n)+'" autocomplete="off">'+(SETUP.players.length>2 ? '<button class="mini" data-act="delp" data-i="'+i+'" aria-label="Remove player '+(i+1)+'">×</button>' : '<span></span>')+'</div>').join('');
+  $('#addp').hidden = SETUP.players.length>=12;
+  $$('input[name="heat"]').forEach(r => { r.checked = +r.value===+SETUP.heat; });
+  $$('input[name="gm"]').forEach(r => { r.checked = r.value===SETUP.gm; });
+  $('#opt-wild').checked = !!SETUP.wild; $('#opt-sober').checked = !!SETUP.sober;
+  const g = store.get('td_game', null);
+  $('#resume').hidden = !(g && Array.isArray(g.players));
+  if(g && Array.isArray(g.players)) $('#resume-text').textContent = 'A game is still going: round '+g.round+', '+g.players.map(p => p.name).join(', ')+'.';
+}
+function show(id){ ['s-setup','s-play','s-end'].forEach(s => { $('#'+s).hidden = s!==id; }); window.scrollTo(0, 0); }
+
+/* =========================================================
+   Turns
+   ========================================================= */
+function start(){
+  const ns = names(), dup = ns.find((n,i) => ns.findIndex(x => x.toLowerCase()===n.toLowerCase())!==i);
+  if(dup){ $('#setup-msg').textContent = 'Two players are called '+dup+'. Give everyone a different name.'; return; }
+  $('#setup-msg').textContent = '';
+  G = { players:ns.map(name => ({ name, sips:0, truths:0, dares:0, skips:0 })), heat:+SETUP.heat||1, gm:SETUP.gm in MODES ? SETUP.gm : 'classic', wild:!!SETUP.wild, sober:!!SETUP.sober,
+        turn:Math.floor(Math.random()*ns.length), round:1, done:0, seat:0, used:{}, card:null, phase:'choose', rule:'', nextWild:3+Math.floor(Math.random()*3), lastHeat:0 };
+  G.lastHeat = curHeat();
+  save(); show('s-play'); toast(G.players[G.turn].name+' goes first.'); paint();
+}
+/* Move on: wild cards slot in between turns; rounds tick over once everyone has gone. */
+function next(){
+  const n = G.players.length;
+  if(G.gm==='hotseat' && G.seat<2){ G.seat++; }
+  else {
+    G.seat = 0; G.turn = (G.turn+1) % n; G.done++;
+    if(G.done % n===0){ G.round++; }
+  }
+  G.card = null; G.phase = 'choose';
+  if(G.wild && G.seat===0){ G.nextWild--; if(G.nextWild<=0){ G.nextWild = 3+Math.floor(Math.random()*4); const text = fill(draw('wild', 0), G.turn); G.card = { kind:'wild', text }; G.phase = 'card'; if(/^Rule card/.test(text)) G.rule = text; } }
+  const h = curHeat(); if(h!==G.lastHeat){ G.lastHeat = h; toast('The heat is rising: '+HEAT[h].e+' '+HEAT[h].n+'!', 3000); }
+  save(); paint();
+}
+function choose(kind){
+  if(!G || G.phase!=='choose') return;
+  G.card = { kind, text:fill(draw(kind, curHeat()), G.turn), heat:curHeat() };
+  G.phase = 'card'; save(); paint();
+}
+function resolve(how){
+  if(!G || !G.card) return;
+  const p = G.players[G.turn], c = G.card;
+  /* A wild card sits between turns, so the player it interrupted still gets their go. */
+  if(c.kind==='wild'){ G.card = null; G.phase = 'choose'; save(); paint(); return; }
+  if(how==='done') p[c.kind==='truth' ? 'truths' : 'dares']++;
+  else { const n = cost(); p.sips += n; p.skips++; toast(p.name+(G.sober ? ' takes ' : ' drinks ')+unit(n)+'.'); }
+  next();
+}
+function paint(){
+  const p = G.players[G.turn], h = curHeat(), H = HEAT[h];
+  $('#c-round').textContent = 'Round '+G.round;
+  const ch = $('#c-heat'); ch.textContent = H.e+' '+H.n; ch.style.setProperty('--cc', H.c);
+  $('#c-mode').textContent = MODES[G.gm];
+  $('#sober-note').hidden = !G.sober;
+  const rule = $('#rule'); rule.hidden = !G.rule; if(G.rule) rule.innerHTML = '<b>House rule</b> · '+esc(G.rule.replace(/^Rule card:\s*/,''));
+  const c = G.card, wild = c && c.kind==='wild';
+  $('#who').innerHTML = wild ? '<small>Wild card · everyone</small><b>Wild card!</b>' : '<small>'+(G.gm==='hotseat' ? 'Hot seat · card '+(G.seat+1)+' of 3' : 'Your turn')+'</small><b>'+esc(p.name)+'</b>';
+  const st = $('#stage');
+  if(G.phase==='choose'){
+    if(G.gm==='roulette'){
+      st.innerHTML = '<div class="spin"><button type="button" id="spin" data-act="spin" aria-label="Spin the wheel">SPIN</button><p class="note">The wheel picks. Skipping costs '+unit(cost())+'.</p></div>';
+    } else {
+      st.innerHTML = '<div class="td"><button class="t" data-act="truth" type="button">TRUTH<small>Skip = '+unit(cost())+'</small></button><button class="d" data-act="dare" type="button">DARE<small>Skip = '+unit(cost())+'</small></button></div>'
+        + '<p class="note">'+(G.gm==='hotseat' ? 'The group decides: truth or dare?' : esc(p.name)+', pick one. Then pass the phone round so everyone sees the card.')+'</p>';
+    }
+  } else if(c){
+    const kc = c.kind==='truth' ? 'var(--truth)' : c.kind==='dare' ? 'var(--dare)' : 'var(--wild)';
+    const hb = c.heat ? '<span class="chip hs" style="--cc:'+HEAT[c.heat].c+'">'+HEAT[c.heat].e+' '+HEAT[c.heat].n+'</span>' : '';
+    st.innerHTML = '<div class="card pop" style="--kc:'+kc+'">'+hb+'<div class="kind">'+(c.kind==='truth' ? 'TRUTH' : c.kind==='dare' ? 'DARE' : 'WILD CARD')+'</div><p>'+esc(c.text)+'</p>'
+      + (wild ? '<small>Everyone plays. Tap Done when it’s sorted.</small>' : '<small>'+(c.kind==='truth' ? 'Answer honestly' : 'Do it')+', or skip it and '+(G.sober ? 'take ' : 'drink ')+unit(cost())+'.</small>')+'</div>'
+      + (wild ? '<div class="acts one"><button class="btn done" data-act="done" type="button">Done · next</button></div>'
+              : '<div class="acts"><button class="btn done" data-act="done" type="button">✓ Done it</button><button class="btn skip" data-act="skip" type="button">Skip · '+(G.sober ? '+' : 'drink ')+unit(cost())+'</button></div>');
+  }
+  $('#tally').innerHTML = G.players.map((q,i) => '<span class="'+(i===G.turn && !wild ? 'cur' : '')+'">'+esc(q.name)+' <i>'+(G.sober ? '⚑ ' : '🍺 ')+q.sips+'</i></span>').join('');
+}
+function spin(){
+  const b = $('#spin'); if(!b || b.disabled) return;
+  b.disabled = true; b.classList.add('go');
+  setTimeout(() => choose(Math.random()<.5 ? 'truth' : 'dare'), 900);
+}
+function end(){
+  if(!G) return;
+  const P = G.players, most = (k, min=1) => { const s = P.map((p,i) => ({ i, v:p[k] })).sort((a,b) => b.v-a.v)[0]; return s && s.v>=min ? s : null; };
+  const aw = [];
+  const th = most('sips'); if(th) aw.push({ t:G.sober ? 'Most penalties' : 'Thirstiest', n:P[th.i].name, d:unit(th.v)+' tonight.' });
+  const br = most('dares'); if(br) aw.push({ t:'Bravest', n:P[br.i].name, d:br.v+' dare'+(br.v>1 ? 's' : '')+' done.' });
+  const ob = most('truths'); if(ob) aw.push({ t:'Open Book', n:P[ob.i].name, d:ob.v+' truth'+(ob.v>1 ? 's' : '')+' told.' });
+  const ck = most('skips'); if(ck) aw.push({ t:'Biggest Chicken', n:P[ck.i].name, d:'Skipped '+ck.v+' time'+(ck.v>1 ? 's' : '')+'.' });
+  $('#s-end').innerHTML = '<div class="sign"><div class="t3">LAST ORDERS</div><div class="t4">'+G.round+' round'+(G.round>1 ? 's' : '')+' played</div></div>'
+    + (aw.length ? '<div class="awards">'+aw.map(a => '<div class="award"><small>'+esc(a.t)+'</small><b>'+esc(a.n)+'</b><span>'+esc(a.d)+'</span></div>').join('')+'</div>' : '')
+    + '<div class="panel"><h2>The tab</h2><div class="board">'+P.map(p => p).sort((a,b) => b.sips-a.sips).map(p => '<div><b>'+esc(p.name)+'</b><span>'+(G.sober ? '⚑ ' : '🍺 ')+p.sips+'</span></div>').join('')+'</div></div>'
+    + '<button class="btn gold big" data-act="again">Another round · same players</button><button class="btn ghost" data-act="lobby">Back to the lobby</button>'
+    + '<p class="note">Get some water in and get home safe.</p>';
+  store.del('td_game'); show('s-end');
+}
+
+/* =========================================================
+   Menu, clicks, keys
+   ========================================================= */
+function openMenu(){
+  const m = $('#modal');
+  m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><h3>Menu</h3>'
+    + (G.gm!=='escalate' ? '<div class="label">Heat</div><div class="choices">'+[1,2,3].map(h => '<label class="choice" style="--cc:'+HEAT[h].c+'"><input type="radio" name="mheat" value="'+h+'"'+(h===G.heat ? ' checked' : '')+'><b>'+HEAT[h].e+' '+HEAT[h].n+'</b></label>').join('')+'</div>' : '<p class="note">Escalation mode: the heat rises by itself.</p>')
+    + '<label class="switch"><input type="checkbox" id="m-wild"'+(G.wild ? ' checked' : '')+'><i></i>Wild cards</label>'
+    + '<label class="switch"><input type="checkbox" id="m-sober"'+(G.sober ? ' checked' : '')+'><i></i>Sober mode</label>'
+    + (G.rule ? '<button class="btn ghost" data-act="clearrule">Clear the house rule</button>' : '')
+    + '<button class="btn gold" data-act="closemenu">Back to the game</button><button class="btn ghost" data-act="end">Last orders · end the game</button><button class="btn ghost" data-act="lobby">Back to the lobby (keeps the game)</button></div>';
+  m.hidden = false;
+}
+const closeMenu = () => { $('#modal').hidden = true; $('#modal').innerHTML = ''; };
+const ACT = {
+  addp: () => { if(SETUP.players.length<12){ SETUP.players.push(''); saveSetup(); renderSetup(); $('#pn'+(SETUP.players.length-1)).focus(); } },
+  delp: el => { if(SETUP.players.length>2){ SETUP.players.splice(+el.dataset.i, 1); saveSetup(); renderSetup(); } },
+  start, truth:() => choose('truth'), dare:() => choose('dare'), spin,
+  done:() => resolve('done'), skip:() => resolve('skip'),
+  menu:openMenu, closemenu:closeMenu,
+  clearrule:() => { G.rule = ''; save(); closeMenu(); paint(); },
+  end:() => { closeMenu(); end(); },
+  lobby:() => { closeMenu(); save(); show('s-setup'); renderSetup(); },
+  resume:() => { const g = store.get('td_game', null); if(!g) return; G = g; show('s-play'); paint(); },
+  fresh:() => { store.del('td_game'); renderSetup(); },
+  again:() => { start(); }
+};
+document.addEventListener('click', e => {
+  if(e.target.id==='modal'){ closeMenu(); return; }
+  const b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if(f) f(b);
+});
+document.addEventListener('input', e => { const t = e.target; if(t.matches('#rows input')){ SETUP.players[+t.dataset.i] = t.value; saveSetup(); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.name==='heat'){ SETUP.heat = +t.value; saveSetup(); }
+  if(t.name==='gm'){ SETUP.gm = t.value; saveSetup(); }
+  if(t.id==='opt-wild'){ SETUP.wild = t.checked; saveSetup(); }
+  if(t.id==='opt-sober'){ SETUP.sober = t.checked; saveSetup(); }
+  if(t.name==='mheat' && G){ G.heat = +t.value; G.lastHeat = curHeat(); save(); paint(); }
+  if(t.id==='m-wild' && G){ G.wild = t.checked; save(); }
+  if(t.id==='m-sober' && G){ G.sober = t.checked; save(); paint(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape'){ if(!$('#modal').hidden) closeMenu(); else if(G && !$('#s-play').hidden) openMenu(); return; }
+  if(!$('#modal').hidden || !G || $('#s-play').hidden) return;
+  const tag = (e.target.tagName||'').toLowerCase(); if(tag==='input') return;
+  const k = e.key.toLowerCase();
+  if(G.phase==='choose'){ if(G.gm==='roulette' && (k===' ' || k==='enter')){ e.preventDefault(); spin(); } else if(G.gm!=='roulette' && k==='t') choose('truth'); else if(G.gm!=='roulette' && k==='d') choose('dare'); }
+  else if(G.phase==='card'){ if(k==='enter' || k===' ' || k==='c'){ e.preventDefault(); resolve('done'); } else if(k==='x' && G.card.kind!=='wild') resolve('skip'); }
+});
+renderSetup();
+})();
+</script>
+</body>
+</html>
